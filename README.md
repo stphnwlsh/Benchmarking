@@ -1,7 +1,7 @@
 # Benchmarking
 
-[![Build](https://github.com/stphnwlsh/Benchmarking/actions/workflows/build.yml/badge.svg)](https://github.com/stphnwlsh/Benchmarking/actions/workflows/build.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
+[![Build Pipeline](https://img.shields.io/github/actions/workflow/status/stphnwlsh/Benchmarking/build.yml?branch=main&label=Build%20Pipeline&logo=github&style=for-the-badge)](https://github.com/stphnwlsh/Benchmarking/actions/workflows/build.yml)
+[![License](https://img.shields.io/github/license/stphnwlsh/Benchmarking?label=License&style=for-the-badge)](LICENSE.md)
 
 Settling "which way is faster?" arguments in C# with [BenchmarkDotNet](https://benchmarkdotnet.org), so the next code review can be about something more interesting.
 
