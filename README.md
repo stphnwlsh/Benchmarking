@@ -42,7 +42,7 @@ Close the browser and your music before you start. BenchmarkDotNet is thorough, 
 
 ## Running them on GitHub
 
-The **Benchmark** workflow runs any filter you give it on a GitHub runner, adds the results table to the run summary and uploads the full reports. Open [Actions](https://github.com/stphnwlsh/Benchmarking/actions/workflows/benchmark.yml), choose **Run workflow**, and type a filter.
+The **Benchmark** workflow runs a suite on a GitHub runner, adds its results table to the run summary and uploads the full reports. Open [Actions](https://github.com/stphnwlsh/Benchmarking/actions/workflows/benchmark.yml), choose **Run workflow**, and pick a suite. **All offline suites** runs every suite except the network one, each in its own job, side by side.
 
 Shared runners are noisy neighbours, so compare results from the same run, not across runs.
 
