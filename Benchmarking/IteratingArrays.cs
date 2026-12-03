@@ -1,86 +1,83 @@
-namespace Benchmarking
+namespace Benchmarking;
+
+using System;
+using BenchmarkDotNet.Attributes;
+
+[RankColumn]
+[MemoryDiagnoser]
+[MarkdownExporterAttribute.Default]
+[Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
+public class IteratingArrays
 {
-    using System;
-    using System.Threading.Tasks;
-    using BenchmarkDotNet.Attributes;
+    private const int N = 10000;
 
-    [RankColumn]
-    [MemoryDiagnoser]
-    [MarkdownExporterAttribute.Default]
-    [Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
-    public class IteratingArrays
+    private string[] benchmarkArray;
+
+    [GlobalSetup]
+    public void Setup()
     {
-        [Params(10000)]
-        public int N;
+        this.benchmarkArray = new string[N];
 
-        private string[] benchmarkArray;
-
-        [GlobalSetup]
-        public void Setup()
+        for (var i = 0; i < N; i++)
         {
-            this.benchmarkArray = new string[this.N];
-
-            for (var i = 0; i < this.N; i++)
-            {
-                this.benchmarkArray[i] = $"i";
-            }
+            this.benchmarkArray[i] = $"i";
         }
+    }
 
-        [Benchmark]
-        public void ForLoop()
+    [Benchmark]
+    public void ForLoop()
+    {
+        for (var i = 0; i < N; i++)
         {
-            for (var i = 0; i < this.N; i++)
-            {
-                _ = this.benchmarkArray[i];
-            }
+            _ = this.benchmarkArray[i];
         }
+    }
 
-        [Benchmark]
-        public void ForEachLoop()
+    [Benchmark]
+    public void ForEachLoop()
+    {
+        foreach (var item in this.benchmarkArray)
         {
-            foreach (var item in this.benchmarkArray)
-            {
-                _ = item;
-            }
+            _ = item;
         }
+    }
 
-        [Benchmark]
-        public void ArrayForEach()
+    [Benchmark]
+    public void ArrayForEach()
+    {
+        Array.ForEach(this.benchmarkArray, item => _ = item);
+    }
+
+    [Benchmark]
+    public void GetEnumerator()
+    {
+        var enumerator = this.benchmarkArray.GetEnumerator();
+
+        while (enumerator.MoveNext())
         {
-            Array.ForEach(this.benchmarkArray, item => _ = item);
+            _ = enumerator.Current;
         }
+    }
 
-        [Benchmark]
-        public void GetEnumerator()
+    [Benchmark]
+    public void SpanFor()
+    {
+        var span = this.benchmarkArray.AsSpan();
+
+        for (var i = 0; i < N; i++)
         {
-            var enumerator = this.benchmarkArray.GetEnumerator();
-
-            while (enumerator.MoveNext())
-            {
-                _ = enumerator.Current;
-            }
+            _ = span[i];
         }
+    }
 
-        [Benchmark]
-        public void SpanFor()
+    [Benchmark]
+    public void SpanForEach()
+    {
+        var span = this.benchmarkArray.AsSpan();
+
+        foreach (var item in span)
         {
-            var span = this.benchmarkArray.AsSpan();
-
-            for (var i = 0; i < this.N; i++)
-            {
-                _ = span[i];
-            }
-        }
-
-        [Benchmark]
-        public void SpanForEach()
-        {
-            var span = this.benchmarkArray.AsSpan();
-
-            foreach (var item in span)
-            {
-                _ = item;
-            }
+            _ = item;
         }
     }
 }

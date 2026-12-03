@@ -11,6 +11,7 @@
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageReference Include="Flurl.Http" Version="4.0.2" />
     <PackageReference Include="Refit" Version="17.1.0" />
+    <PackageReference Include="Refit.Reflection" Version="17.1.0" />
     <PackageReference Include="RestEase" Version="1.6.4" />
   </ItemGroup>
 

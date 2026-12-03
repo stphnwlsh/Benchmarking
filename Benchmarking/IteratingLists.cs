@@ -1,85 +1,82 @@
-namespace Benchmarking
+namespace Benchmarking;
+
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using BenchmarkDotNet.Attributes;
+
+[RankColumn]
+[MemoryDiagnoser]
+[MarkdownExporterAttribute.Default]
+[Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
+public class IteratingLists
 {
-    using System.Collections.Generic;
-    using System.Runtime.InteropServices;
-    using System.Threading.Tasks;
-    using BenchmarkDotNet.Attributes;
+    private const int N = 10000;
 
-    [RankColumn]
-    [MemoryDiagnoser]
-    [MarkdownExporterAttribute.Default]
-    [Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
-    public class IteratingLists
+    private readonly List<string> benchmarkList = [];
+
+    [GlobalSetup]
+    public void Setup()
     {
-        [Params(10000)]
-        public int N;
-
-        private readonly List<string> benchmarkList = new List<string>();
-
-        [GlobalSetup]
-        public void Setup()
+        for (var i = 0; i < N; i++)
         {
-            for (var i = 0; i < this.N; i++)
-            {
-                this.benchmarkList.Add($"i");
-            }
+            this.benchmarkList.Add($"i");
         }
+    }
 
-        [Benchmark]
-        public void For()
+    [Benchmark]
+    public void For()
+    {
+        for (var i = 0; i < N; i++)
         {
-            for (var i = 0; i < this.N; i++)
-            {
-                _ = this.benchmarkList[i];
-            }
+            _ = this.benchmarkList[i];
         }
+    }
 
-        [Benchmark]
-        public void ForEach()
+    [Benchmark]
+    public void ForEach()
+    {
+        foreach (var item in this.benchmarkList)
         {
-            foreach (var item in this.benchmarkList)
-            {
-                _ = item;
-            }
+            _ = item;
         }
+    }
 
-        [Benchmark]
-        public void ForEachLinq()
+    [Benchmark]
+    public void ForEachLinq()
+    {
+        this.benchmarkList.ForEach(item => _ = item);
+    }
+
+    [Benchmark]
+    public void GetEnumerator()
+    {
+        var enumerator = this.benchmarkList.GetEnumerator();
+
+        while (enumerator.MoveNext())
         {
-            this.benchmarkList.ForEach(item => _ = item);
+            _ = enumerator.Current;
         }
+    }
 
-        [Benchmark]
-        public void GetEnumerator()
+    [Benchmark]
+    public void SpanFor()
+    {
+        var span = CollectionsMarshal.AsSpan(this.benchmarkList);
+
+        for (var i = 0; i < N; i++)
         {
-            var enumerator = this.benchmarkList.GetEnumerator();
-
-            while (enumerator.MoveNext())
-            {
-                _ = enumerator.Current;
-            }
+            _ = span[i];
         }
+    }
 
-        [Benchmark]
-        public void SpanFor()
+    [Benchmark]
+    public void SpanForEach()
+    {
+        var span = CollectionsMarshal.AsSpan(this.benchmarkList);
+
+        foreach (var item in span)
         {
-            var span = CollectionsMarshal.AsSpan(this.benchmarkList);
-
-            for (var i = 0; i < this.N; i++)
-            {
-                _ = span[i];
-            }
-        }
-
-        [Benchmark]
-        public void SpanForEach()
-        {
-            var span = CollectionsMarshal.AsSpan(this.benchmarkList);
-
-            foreach (var item in span)
-            {
-                _ = item;
-            }
+            _ = item;
         }
     }
 }
