@@ -3,19 +3,51 @@ name: Benchmark
 on:
   workflow_dispatch:
     inputs:
-      filter:
-        description: 'Which benchmarks to run, as a BenchmarkDotNet filter'
+      suite:
+        description: 'Which suite to run'
         required: true
-        default: '*Lists*'
+        type: choice
+        default: All offline suites
+        options:
+          - All offline suites
+          - IteratingArrays
+          - IteratingLists
+          - IteratingDictionaries
+          - IteratingNestedDictionaries
+          - GeneratingRandomNumbers
+          - HttpClientsGet
 
 permissions:
   contents: read
 
 jobs:
+  # Turns the choice into a list of suites, so each one gets its own job.
+  # HttpClientsGet calls a real API, so it only runs when it's picked by name.
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      suites: ${{ steps.plan.outputs.suites }}
+    steps:
+      - id: plan
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          if [ "$SUITE" = "All offline suites" ]; then
+            echo 'suites=["IteratingArrays","IteratingLists","IteratingDictionaries","IteratingNestedDictionaries","GeneratingRandomNumbers"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "suites=[\"$SUITE\"]" >> "$GITHUB_OUTPUT"
+          fi
+
   benchmark:
-    name: Run benchmarks
+    name: ${{ matrix.suite }}
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.plan.outputs.suites) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -25,14 +57,18 @@ jobs:
 
       - name: Run
         env:
-          FILTER: ${{ inputs.filter }}
-        run: dotnet run -c Release --project Benchmarking -- --filter "$FILTER"
+          SUITE: ${{ matrix.suite }}
+        run: dotnet run -c Release --project Benchmarking -- --filter "Benchmarking.$SUITE.*"
 
       - name: Add the results to the summary
-        run: cat BenchmarkDotNet.Artifacts/results/*-report-github.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          echo "## $SUITE" >> "$GITHUB_STEP_SUMMARY"
+          cat BenchmarkDotNet.Artifacts/results/*-report-github.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the results
         uses: actions/upload-artifact@v7
         with:
-          name: benchmark-results
+          name: benchmark-results-${{ matrix.suite }}
           path: BenchmarkDotNet.Artifacts/results
