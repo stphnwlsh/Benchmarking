@@ -1,129 +1,141 @@
-namespace Benchmarking
+namespace Benchmarking;
+
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using System.Threading.Tasks;
+using ApiDefinitions;
+using BenchmarkDotNet.Attributes;
+using Flurl;
+using Flurl.Http;
+using Refit;
+
+[BenchmarkCategory("Network")]
+[RankColumn]
+[MemoryDiagnoser]
+[MarkdownExporterAttribute.Default]
+[Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
+public class HttpClientsGet : IDisposable
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Net;
-    using System.Net.Http;
-    using System.Net.Http.Headers;
-    using System.Text.Json;
-    using System.Threading.Tasks;
-    using ApiDefinitions;
-    using BenchmarkDotNet.Attributes;
-    using Flurl;
-    using Flurl.Http;
-    using Refit;
+    private const int N = 10;
 
-    [BenchmarkCategory("Network")]
-    [RankColumn]
-    [MemoryDiagnoser]
-    [MarkdownExporterAttribute.Default]
-    [Orderer(BenchmarkDotNet.Order.SummaryOrderPolicy.FastestToSlowest)]
-    public class HttpClientsGet
+    private HttpClient httpClient;
+    private IRefitCatsApi refitClient;
+    private Url flurlClient;
+    private IRestEaseCatsApi restEaseClient;
+
+    [GlobalSetup]
+    public void SetupAsync()
     {
-        [Params(10)]
-        public int N;
-
-        private HttpClient httpClient;
-        private IRefitCatsApi refitClient;
-        private Url flurlClient;
-        private IRestEaseCatsApi restEaseClient;
-
-        [GlobalSetup]
-        public void SetupAsync()
+        // Setup Http Client
+        this.httpClient = new HttpClient()
         {
-            // Setup Http Client
-            this.httpClient = new HttpClient()
-            {
-                BaseAddress = new Uri("https://api.thecatapi.com")
-            };
-            this.httpClient.DefaultRequestHeaders.Accept.Clear();
-            this.httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            BaseAddress = new Uri("https://api.thecatapi.com")
+        };
+        this.httpClient.DefaultRequestHeaders.Accept.Clear();
+        this.httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-            // Setup Refit Client
-            this.refitClient = RestService.For<IRefitCatsApi>("https://api.thecatapi.com");
+        // Setup Refit Client
+        this.refitClient = RestService.For<IRefitCatsApi>("https://api.thecatapi.com");
 
-            // Setup Flurl Client
-            this.flurlClient = "https://api.thecatapi.com"
-                .AppendPathSegment("/v1/images/search")
-                .SetQueryParams(new { q = "bengal" });
+        // Setup Flurl Client
+        this.flurlClient = "https://api.thecatapi.com"
+            .AppendPathSegment("/v1/images/search")
+            .SetQueryParams(new { q = "bengal" });
 
-            // Setup RestEase Client
-            this.restEaseClient = RestEase.RestClient.For<IRestEaseCatsApi>("https://api.thecatapi.com");
-        }
+        // Setup RestEase Client
+        this.restEaseClient = RestEase.RestClient.For<IRestEaseCatsApi>("https://api.thecatapi.com");
+    }
 
-        [Benchmark]
-        public async Task HttpClientMethod()
+    [Benchmark]
+    public async Task HttpClientMethod()
+    {
+        for (var x = 0; x < N; x++)
         {
-            for (var x = 0; x < this.N; x++)
-            {
-                var response = await this.httpClient.GetAsync("/v1/images/search?q=bengal");
+            var response = await this.httpClient.GetAsync("/v1/images/search?q=bengal");
 
-                if (response.StatusCode == HttpStatusCode.OK)
-                {
-                    var json = await response.Content.ReadAsStringAsync();
-                    _ = JsonSerializer.Deserialize<IEnumerable<SearchResult>>(json);
-                }
-                else
-                {
-                    throw new InvalidOperationException($"StatusCode: {response.StatusCode} - HttpClient Error");
-                }
+            if (response.StatusCode == HttpStatusCode.OK)
+            {
+                var json = await response.Content.ReadAsStringAsync();
+                _ = JsonSerializer.Deserialize<IEnumerable<SearchResult>>(json);
+            }
+            else
+            {
+                throw new InvalidOperationException($"StatusCode: {response.StatusCode} - HttpClient Error");
             }
         }
+    }
 
-        [Benchmark]
-        public async Task RefitClientMethod()
+    [Benchmark]
+    public async Task RefitClientMethod()
+    {
+        for (var x = 0; x < N; x++)
         {
-            for (var x = 0; x < this.N; x++)
-            {
-                var response = await this.refitClient.Search("bengal");
+            var response = await this.refitClient.Search("bengal");
 
-                if (response.StatusCode == HttpStatusCode.OK)
-                {
-                    _ = JsonSerializer.Serialize(response.Content);
-                }
-                else
-                {
-                    throw new InvalidOperationException($"StatusCode: {response.StatusCode} - Refit Error");
-                }
+            if (response.StatusCode == HttpStatusCode.OK)
+            {
+                _ = JsonSerializer.Serialize(response.Content);
+            }
+            else
+            {
+                throw new InvalidOperationException($"StatusCode: {response.StatusCode} - Refit Error");
             }
         }
+    }
 
 
-        [Benchmark]
-        public async Task FlurlClientMethod()
+    [Benchmark]
+    public async Task FlurlClientMethod()
+    {
+        for (var x = 0; x < N; x++)
         {
-            for (var x = 0; x < this.N; x++)
-            {
-                var response = await this.flurlClient.GetAsync();
+            var response = await this.flurlClient.GetAsync();
 
-                if (response.StatusCode == (int)HttpStatusCode.OK)
-                {
-                    var json = await response.ResponseMessage.Content.ReadAsStringAsync();
-                    _ = JsonSerializer.Deserialize<IEnumerable<SearchResult>>(json);
-                }
-                else
-                {
-                    throw new InvalidOperationException($"StatusCode: {response.StatusCode} - Flurl Error");
-                }
+            if (response.StatusCode == (int)HttpStatusCode.OK)
+            {
+                var json = await response.ResponseMessage.Content.ReadAsStringAsync();
+                _ = JsonSerializer.Deserialize<IEnumerable<SearchResult>>(json);
+            }
+            else
+            {
+                throw new InvalidOperationException($"StatusCode: {response.StatusCode} - Flurl Error");
             }
         }
+    }
 
-        [Benchmark]
-        public async Task RestEaseClientMethod()
+    [Benchmark]
+    public async Task RestEaseClientMethod()
+    {
+        for (var x = 0; x < N; x++)
         {
-            for (var x = 0; x < this.N; x++)
-            {
-                var response = await this.restEaseClient.Search("bengal");
+            var response = await this.restEaseClient.Search("bengal");
 
-                if (response.ResponseMessage.StatusCode == HttpStatusCode.OK)
-                {
-                    _ = response.GetContent();
-                }
-                else
-                {
-                    throw new InvalidOperationException($"StatusCode: {response.ResponseMessage.StatusCode} - RestEase Error");
-                }
+            if (response.ResponseMessage.StatusCode == HttpStatusCode.OK)
+            {
+                _ = response.GetContent();
             }
+            else
+            {
+                throw new InvalidOperationException($"StatusCode: {response.ResponseMessage.StatusCode} - RestEase Error");
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        this.Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            this.httpClient?.Dispose();
         }
     }
 }
