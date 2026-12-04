@@ -1,7 +1,5 @@
 namespace Benchmarking;
 
-using System;
-using System.Threading;
 using BenchmarkDotNet.Attributes;
 
 /// <summary>
@@ -57,7 +55,7 @@ public class GeneratingRandomNumbers : IDisposable
 
         for (var i = 0; i < this.N; i++)
         {
-            total += this.perThread.Value.Next(1, int.MaxValue);
+            total += this.perThread.Value!.Next(1, int.MaxValue);
         }
 
         return total;

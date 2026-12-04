@@ -1,6 +1,5 @@
 namespace Benchmarking;
 
-using System;
 using BenchmarkDotNet.Attributes;
 
 [RankColumn]
@@ -11,7 +10,7 @@ public class IteratingArrays
 {
     private const int N = 10000;
 
-    private string[] benchmarkArray;
+    private string[] benchmarkArray = null!;
 
     [GlobalSetup]
     public void Setup()

@@ -1,8 +1,5 @@
 namespace Benchmarking;
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using BenchmarkDotNet.Attributes;
 
 [RankColumn]
@@ -14,7 +11,7 @@ public class IteratingNestedDictionaries
     [Params(10, 20, 40)]
     public int N { get; set; }
 
-    private Zero zero;
+    private Zero zero = null!;
 
     [GlobalSetup]
     public void GlobalSetup()

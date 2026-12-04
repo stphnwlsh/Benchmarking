@@ -1,12 +1,8 @@
 namespace Benchmarking;
 
-using System;
-using System.Collections.Generic;
 using System.Net;
-using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using System.Threading.Tasks;
 using ApiDefinitions;
 using BenchmarkDotNet.Attributes;
 using Flurl;
@@ -22,10 +18,10 @@ public class HttpClientsGet : IDisposable
 {
     private const int N = 10;
 
-    private HttpClient httpClient;
-    private IRefitCatsApi refitClient;
-    private Url flurlClient;
-    private IRestEaseCatsApi restEaseClient;
+    private HttpClient httpClient = null!;
+    private IRefitCatsApi refitClient = null!;
+    private Url flurlClient = null!;
+    private IRestEaseCatsApi restEaseClient = null!;
 
     [GlobalSetup]
     public void SetupAsync()
