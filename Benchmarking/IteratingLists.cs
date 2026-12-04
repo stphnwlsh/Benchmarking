@@ -1,6 +1,5 @@
 namespace Benchmarking;
 
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using BenchmarkDotNet.Attributes;
 
